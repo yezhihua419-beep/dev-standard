@@ -55,7 +55,7 @@
 
 ```json
 {
-  "standard_version": "0.1.26",
+  "standard_version": "0.1.27",
   "profile": "android-tv",
   "checks": [
     {"name": "unit-test", "command": "./gradlew testDebugUnitTest", "type": "unit", "required_for": "change"},

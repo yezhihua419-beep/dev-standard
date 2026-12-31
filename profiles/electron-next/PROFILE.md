@@ -54,7 +54,7 @@
 
 ```json
 {
-  "standard_version": "0.1.26",
+  "standard_version": "0.1.27",
   "profile": "electron-next",
   "checks": [
     {"name": "lint", "command": "npm run lint", "type": "lint", "required_for": "change"},

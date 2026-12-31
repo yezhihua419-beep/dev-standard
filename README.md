@@ -1,4 +1,4 @@
-# dev-standard — 面向 AI 编程 Agent 的开发标准（v0.1.26）
+# dev-standard — 面向 AI 编程 Agent 的开发标准（v0.1.27）
 
 dev-standard 是一套可被 AI 编程 Agent 直接加载和执行的开发工作流标准：用 Markdown 入口规则 + 按需技能 + 模板 + Python 小门禁，把“想法 / 新项目 / 功能改动 / 测试 / UI 走查 / 安全审查 / 发布”收敛成可验证的流程，而不是靠临场提示词。
 
@@ -85,7 +85,7 @@ python $HOME\dev\dev-standard\scripts\init_project.py --target $HOME\dev\my-new-
 
 ### 3. 改动前规格、改后验证
 
-- 功能/中改：先写 `specs/<change-id>/SPEC.md`，按 `FUNCTIONAL-CHECKLIST.md` P 节完成“集合讨论 + GitHub 开源/抖音等其他平台同类项目调研 + 功能性与操作体验建议”，写清来源/日期/未核实项与验收标准；用户确认 SPEC 后、改业务代码前运行 `python $HOME\dev\dev-standard\scripts\preflight.py --project <dir>`（场景扩展先 `--mode scenario`），未通过不得开始实现。
+- 功能/中改：先写 `specs/<change-id>/SPEC.md`，按 `FUNCTIONAL-CHECKLIST.md` P 节完成“集合讨论 + GitHub 开源/抖音等其他平台同类项目调研 + 功能性与操作体验建议”，写清来源/日期/未核实项与验收标准；在 §5.1「影响面判断」写清受影响已有功能/页面/入口/共享组件、不涉及依据与旧功能回归清单（不能留空）；用户确认 SPEC 后、改业务代码前运行 `python $HOME\dev\dev-standard\scripts\preflight.py --project <dir>`（场景扩展先 `--mode scenario`），未通过不得开始实现。
 - 完成后运行项目验证命令：`verify.py --run --gate change --json-report test-report.json`（或 `devstd verify <dir> --gate change`）；按 `skills/test-standard/SKILL.md` 填写 `TEST-PLAN.md`，按功能性清单 A–F 记录证据级别；有真实覆盖报告时运行 `coverage_check.py` 或给 verify 加 `--coverage-report`，未测量要写原因。
 - 发布前使用 `release-audit` 技能，运行 `verify.py --run --gate release --json-report ...` 与 `artifact_audit.py`。
 
@@ -139,7 +139,7 @@ python $HOME\dev\dev-standard\scripts\adopt_project.py --project $HOME\dev\my-ex
 - 模板：`templates/audit/TEST-PLAN.md`（测试计划与测试报告合一）。
 - 门禁：`scripts/verify.py` 支持命令 `type`（unit/integration/e2e/smoke/lint/typecheck/build/security/perf/package/other）与 `required_for`（change/release）；`--gate change|release`（隐含 `--run`）、`--only`/`--skip`、`--json-report`、`--allow-empty`、`--allow-no-test`、`--allow-no-preflight`、`--coverage-report`/`--coverage-base`/`--coverage-min`（0.1.12+）。`--run` 下空 checks 不再默认成功；gate 下缺少测试类命令直接失败，除非显式 `--allow-no-test` 并记录豁免；`release_commands` 的 `required_for` 只能是 `release`。
 - 流程接入：`spec-change`（SPEC 测试矩阵/覆盖率、bug 回归、`preflight`、`--gate change`、DoD）、`release-audit`（`--gate release` + TEST-PLAN 作为审计材料）、`walkthrough-audit`（人工走查为 L3/L4 证据，不替代自动化单测）、`checkpoint-retro`（测试债/flaky 记录）、`adopt-project`（基线审计盘点测试资产，不擅自跑耗时/真机测试）。
-- 标准自身测试：`tests/test_scripts.py`（当前 64 项，截至 0.1.26：verify gate/JSON/空命令/豁免/筛选/preflight 拦截/coverage 阈值、adopt 探测、backup 备份与拒绝项目内备份根、备份失败错误包装/CLI `[FAIL]`+`[NEXT]` 无 traceback/失败回滚清理半成品与本地备份 tag/成功备份保留 tag 与校验 bundle、preflight 已填写/模板/draft/版本不一致/来源可核查/建议纳入结论与回流、coverage lcov+Cobertura+JaCoCo 与 changed lines、doc_check（含 UI-SPEC 第 3 节自适应矩阵门禁与 legacy 兼容）/init_project/artifact_audit/feature_radar/loop_guard 行为、模板首轮硬约束/安全审查只读与阻断分级/设计前置与 case-18 标记、evolve 只读与不采纳/归档登记识别/`--drafts` 待确认草案写入与幂等、阶段收尾自动巡检标记与 case-19、多视口自适应模板与 profile 标记、时间窗自动判定/实时活性检查项标记、信息层级与去重检查项/模板/技能与 case-21 标记、信息去重联动防界面穿透回归与 case-22 标记、术语与行为一致性 A3/走查/UI-SPEC §2.2/case-23 标记）；`evals/cases/case-13-testing-standard.md`、`evals/cases/case-16-security-audit.md`、`evals/cases/case-17-time-based-auto-end.md`、`evals/cases/case-18-design-phase-benchmark.md`、`evals/cases/case-19-stage-end-evolve-drafts.md`、`evals/cases/case-20-ui-adaptive-gate.md`、`evals/cases/case-21-info-hierarchy-dedup.md`、`evals/cases/case-22-info-dedup-penetration-regression.md`、`evals/cases/case-23-term-behavior-consistency.md` 与实测记录。
+- 标准自身测试：`tests/test_scripts.py`（当前 66 项，截至 0.1.27：verify gate/JSON/空命令/豁免/筛选/preflight 拦截/coverage 阈值、adopt 探测、backup 备份与拒绝项目内备份根、备份失败错误包装/CLI `[FAIL]`+`[NEXT]` 无 traceback/失败回滚清理半成品与本地备份 tag/成功备份保留 tag 与校验 bundle、preflight 已填写/模板/draft/版本不一致/来源可核查/建议纳入结论与回流/影响面判断留空拦截与旧 SPEC 兼容、coverage lcov+Cobertura+JaCoCo 与 changed lines、doc_check（含 UI-SPEC 第 3 节自适应矩阵门禁与 legacy 兼容）/init_project/artifact_audit/feature_radar/loop_guard 行为、模板首轮硬约束/安全审查只读与阻断分级/设计前置与 case-18 标记、evolve 只读与不采纳/归档登记识别/`--drafts` 待确认草案写入与幂等、阶段收尾自动巡检标记与 case-19、多视口自适应模板与 profile 标记、时间窗自动判定/实时活性检查项标记、信息层级与去重检查项/模板/技能与 case-21 标记、信息去重联动防界面穿透回归与 case-22 标记、术语与行为一致性 A3/走查/UI-SPEC §2.2/case-23 标记、变更影响面判断 SPEC §5.1/UI-SPEC §7/A5/case-24 标记）；`evals/cases/case-13-testing-standard.md`、`evals/cases/case-16-security-audit.md`、`evals/cases/case-17-time-based-auto-end.md`、`evals/cases/case-18-design-phase-benchmark.md`、`evals/cases/case-19-stage-end-evolve-drafts.md`、`evals/cases/case-20-ui-adaptive-gate.md`、`evals/cases/case-21-info-hierarchy-dedup.md`、`evals/cases/case-22-info-dedup-penetration-regression.md`、`evals/cases/case-23-term-behavior-consistency.md`、`evals/cases/case-24-change-impact-analysis.md` 与实测记录。
 - 门禁不会自动运行真实业务/真机测试；`demo-app`/`sample-app` 仅同步配置声明，业务测试是否执行需用户另行确认。
 
 ### 3.4 应用场景扩展：先审场景，再拆功能（0.1.11+）
@@ -152,7 +152,7 @@ python $HOME\dev\dev-standard\scripts\adopt_project.py --project $HOME\dev\my-ex
 
 ### 3.5 防跳过 preflight 与 changed-lines 覆盖率（0.1.12+）
 
-- **防跳过 preflight**：`scripts/preflight.py --project <dir> [--mode feature|scenario] [--spec ...] [--scenario ...] [--json-report ...]`。feature 模式核对最新 SPEC 状态为 approved / in-progress / done、11 个必备章节完整、无模板占位、§2.1 有真实调研行/可核查来源或如实未执行原因、§2.2 四个视角已填、§2.3 至少有功能性与操作体验有效建议且每条有明确是否纳入本轮结论、至少 1 条纳入或写明全部不采纳原因、§3/§4/§5 有实质内容（建议已回流目标/验收/方案）；scenario 模式核对 11 节、档位/结论/确认门/执行记录已填且 §4 至少 2 条证据。核验 `.devstandard.json` 与 `AGENTS.md` 的 `standard_version` 与标准库 `VERSION` 一致。不通过退出 1，不得改业务代码。
+- **防跳过 preflight**：`scripts/preflight.py --project <dir> [--mode feature|scenario] [--spec ...] [--scenario ...] [--json-report ...]`。feature 模式核对最新 SPEC 状态为 approved / in-progress / done、11 个必备章节完整、无模板占位、§2.1 有真实调研行/可核查来源或如实未执行原因、§2.2 四个视角已填、§2.3 至少有功能性与操作体验有效建议且每条有明确是否纳入本轮结论、至少 1 条纳入或写明全部不采纳原因、§3/§4/§5 有实质内容（建议已回流目标/验收/方案）、若 SPEC 包含 §5.1「影响面判断（0.1.27+）」则表格各单元格与旧功能/旧场景回归清单不能留空（旧 SPEC 未包含该节仅 warning 不阻断）；scenario 模式核对 11 节、档位/结论/确认门/执行记录已填且 §4 至少 2 条证据。核验 `.devstandard.json` 与 `AGENTS.md` 的 `standard_version` 与标准库 `VERSION` 一致。不通过退出 1，不得改业务代码。
 - **门禁接入**：`templates/project/.devstandard.json` 默认加 `"preflight": true`，新项目 `verify.py --gate change|release` 会先跑 feature preflight，失败阻断后续命令；`--allow-no-preflight` 可显式豁免并记录在报告 warnings/notes。已有项目可在 `.devstandard.json` 增加/更新为 `"preflight": true`（已有项目需确保已有 approved SPEC；`demo-app` 尚未开启 `preflight: true`，但已有 `specs/**/SPEC.md` 时 `devstd check` 会按需运行 preflight，改业务代码前仍应手动运行 `preflight.py`，是否开启由项目决定）。
 - **changed-lines 覆盖率**：`scripts/coverage_check.py --project <dir> --report <lcov.info|Cobertura.xml|JaCoCo.xml> --base <commit/tag> [--min 70] [--exclude REGEX] [--extensions ...] [--json-report ...]`。用 git diff 统计新增/修改行（未跟踪源码文件按整文件行数计入），只统计生产源码扩展名并排除测试路径；报告里缺失的生产文件按 0 覆盖计入，不静默排除；无可统计改动行时按通过且 coverage_percent=null。`verify.py` 支持 `--coverage-report` / `--coverage-base`（默认 HEAD）/ `--coverage-min`（默认 70），命令执行后核对并将结果写入 JSON 报告 `coverage` 字段（即使命令失败也会运行并影响退出码）。
 - 文档与工具：`skills/test-standard`、`spec-change`、`scenario-expansion`、`release-audit`、`templates/project/AGENTS.md`、`templates/audit/TEST-PLAN.md`、3 个 profile 已接入；评测 case-15 与评分卡/运行记录见 `evals/cases/case-15-preflight-and-coverage.md`。
@@ -273,6 +273,15 @@ python $HOME\dev\dev-standard\scripts\adopt_project.py --project $HOME\dev\my-ex
 - **自动触发与边界**：根/项目 `AGENTS.md`、`QUICKSTART.md` 与全局 `dev-standard` Skill 接入，界面设计/改版/优化与走查自动生效；沿用走查 → 问题清单 → 用户确认 → 修复复测，**不新增自动阻断门禁**，不替代真实入口/字段/动作取证。
 - **评测与验证**：新增 `evals/cases/case-23-term-behavior-consistency.md` 与方案型自评（18/20，非盲测）；`evals/README.md` 同步为 23 个用例；新增经验卡 `experience/inbox/2026-12-30-term-behavior-consistency.md` 并登记已采纳；`tests/test_scripts.py` 新增 A3/走查/UI-SPEC §2.2/入口/case-23 标记测试（总 64 项）；`standard_selfcheck.py` 纳入 case-23、23 个用例与 0.1.26 标记；验证日志见 `evals/runs/2026-12-30-term-behavior-consistency-v026/verification-log.txt`。
 
+### 3.20 变更影响面判断：改前先判断已有功能与界面影响（0.1.27+）
+
+- **规则来源**：用户问“标准里是否有修改是否会影响到已有功能和界面的判断及逻辑”。核对现行标准只有 `CONSTITUTION.md` 第六条（保护既有能力/共享模块回归）、`SCENARIO-EXPANSION.md` §8–§9（场景扩展影响面/旧场景回归）、`FUNCTIONAL-CHECKLIST.md` A5（基线/兼容/回滚）与 `UI-SPEC.md` §2.1/§7 的零散要求，普通功能/中改/L1 小修缺少统一的强制影响判断；随后用户回复「改」，批准最小增补并做成 0.1.27。
+- **SPEC 模板（`templates/change/SPEC.md` 新增 `### 5.1 影响面判断（0.1.27+）`）**：轻量表格逐项写明是否影响已有功能/主路径、页面/入口/导航/共享组件、数据/接口/同步/权限/发布链路、其他端/兼容/回滚，以及受影响对象或不涉及依据；并列出旧功能/旧场景回归清单（至少覆盖受影响主路径；不涉及写“不涉及 + 依据”，不能留空或默认“不影响”）。
+- **检查清单与 UI-SPEC 对齐**：`FUNCTIONAL-CHECKLIST.md` A5 改为“基线与影响面”，要求核对 SPEC §5.1/受影响已有功能/旧功能回归清单；`UI-SPEC.md` §7 变更记录要求写清受影响页面/入口/共享组件、引用 SPEC §5.1 回归项与验证证据；`UI-QUALITY-CHECKLIST.md` 走查前先核对影响面与变更记录；`skills/spec-change`、`skills/walkthrough-audit` 同步流程（L1 小修也写轻量影响判断）。
+- **preflight 与兼容边界**：`scripts/preflight.py` 对存在 `### 5.1 影响面判断` 的 SPEC 检查表格行与旧功能回归清单是否留空（留空/缺回归项报错）；旧版 SPEC 未包含该节时仅输出 warning 不阻断，避免误伤既有项目；不新增独立自动阻断门禁，不引入基于 diff 的自动页面影响映射，仍沿用走查 → 问题清单 → 用户确认 → 修复复测。
+- **自动触发与入口**：根/项目 `AGENTS.md`、`QUICKSTART.md`、全局 `dev-standard` Skill 接入；用户正常说改功能/优化界面/小修即自动先做影响面判断，无需说“评估影响面”。未执行或未取证仍写“未执行 / 待确认”。
+- **评测与验证**：新增 `evals/cases/case-24-change-impact-analysis.md` 与方案型自评（18/20，非盲测）；`evals/README.md` 同步为 24 个用例；`tests/test_scripts.py` 新增 preflight 影响面空表拦截与 0.1.27 标记检查（总 66 项）；`standard_selfcheck.py` 纳入 case-24、24 个用例与 0.1.27 标记。
+
 ### 4. 标准自身进化
 
 新经验先进入 `experience/inbox/`，经过 `evals/` 回归和用户批准后，才提升为规则或脚本。Agent 不得在无人批准时自动改写 `CONSTITUTION.md`、`AGENTS.md` 或提高规则强度。
@@ -305,10 +314,11 @@ CHANGELOG.md           版本记录
 - `demo-app`（1 号试验田）：android-tv + electron-next，legacy 方式接入。
 - `sample-app`（2 号试验田）：wechat-miniapp（UniApp + 微信云开发），legacy 方式接入，只加薄 `AGENTS.md` + `.devstandard.json`，不迁移旧文档、不改业务代码。
 
-## 当前范围（v0.1.26）
+## 当前范围（v0.1.27）
 
 已包含：
 
+- 变更影响面判断（0.1.27）：`templates/change/SPEC.md` 新增 §5.1「影响面判断（0.1.27+）」表（已有功能/主路径、页面/入口/导航/共享组件、数据/接口/同步/权限/发布链路、其他端/兼容/回滚 + 不涉及依据 + 旧功能回归清单）；`FUNCTIONAL-CHECKLIST.md` A5「基线与影响面」与 `UI-SPEC.md` §7 变更记录对齐；`UI-QUALITY-CHECKLIST.md` 走查前核对；`spec-change`/`walkthrough-audit`/根与项目 `AGENTS.md`/`QUICKSTART.md`/全局 Skill 接入（L1 小修写轻量影响判断）；`preflight.py` 对存在 §5.1 但留空/缺回归清单报错，旧 SPEC 缺失仅 warning 不阻断；不新增独立自动阻断门禁；新增 `evals/cases/case-24-change-impact-analysis.md`；`tests/test_scripts.py` 扩充到 66 项
 - 术语与行为一致性（0.1.26）：`UI-QUALITY-CHECKLIST.md` 新增 A3 节（统一权威术语、每个分段/按钮/状态词对应真实字段动作结果、禁止名称承诺 A 实际只做 B、走查前“用户可见术语 → 真实行为”对照、优先收敛命名不为了名字新增数据模型、高频主路径名实不符 P1/局部旧文案漂移 P2；G 节类别与 P1/P2 同步）；`walkthrough-audit` 列为 UI 走查第七类必查项并加走查前术语对照；`UI-SPEC.md` 新增 §2.2「用户可见术语表」；根/项目 `AGENTS.md`、`QUICKSTART.md` 与全局 Skill 接入；沿用走查/问题清单/用户确认/修复复测流程，不新增自动阻断门禁；新增 `evals/cases/case-23-term-behavior-consistency.md`；`tests/test_scripts.py` 扩充到 64 项
 - 信息去重联动防界面穿透回归（0.1.25）：`UI-QUALITY-CHECKLIST.md` A2 节加注/复选项、`walkthrough-audit` 信息层级与去重条目内、`UI-SPEC.md` §2.1 同步要求；去重/层级调整涉及卡片或列表结构、层叠顺序、弹层/抽屉/遮罩、吸底栏、路由切换、透明/占位区域或可点击区域变化时，必须同步按 D 节复核防界面穿透并记录受影响路径与结果，未涉及须写依据、不能默认“不适用”；根/项目 `AGENTS.md`、`QUICKSTART.md` 与全局 Skill 接入；沿用走查/问题清单/用户确认流程，不新增自动门禁；新增 `evals/cases/case-22-info-dedup-penetration-regression.md`；`tests/test_scripts.py` 扩充到 63 项
 - 信息层级与去重检查项（0.1.24）：`UI-QUALITY-CHECKLIST.md` 新增 A2 节（核心信息唯一权威展示位、卡片/列表不堆叠、统计口径唯一、空错态仅一次原因+下一步、按钮说明/Tooltip 不重复、首屏不被冗余信息挤占、仅关键决策点允许重复警示、项目 §2.1 规则；类别与 P1/P2 同步）；`walkthrough-audit` 列为 UI 走查第六类必查项；`UI-SPEC.md` 新增 §2.1「信息层级与去重规则」；根/项目 `AGENTS.md`、`QUICKSTART.md` 与全局 Skill 接入；沿用既有走查/问题清单/用户确认流程，不新增自动门禁；新增 `evals/cases/case-21-info-hierarchy-dedup.md`；`tests/test_scripts.py` 扩充到 62 项
@@ -331,10 +341,10 @@ CHANGELOG.md           版本记录
 - 性能 / 稳定性 / 泄漏层：`templates/audit/PERFORMANCE-STABILITY-CHECKLIST.md`（性能目标与基线/回归阈值、性能优化、崩溃/ANR/弱网/生命周期/长稳、内存与资源泄漏、敏感数据运行时与发布物泄漏、问题记录与结论）；对应测试标准 L4，接入 FUNCTIONAL C6、spec-change、walkthrough-audit、release-audit、SPEC/RELEASE-AUDIT、3 个 profile 与项目模板
 - 3 个技术栈 profile（Android/TV、Electron + Next.js、微信小程序），各自带 `defaults.json` 默认门禁（含 type/required_for 与测试命令）与性能/稳定性/泄漏平台检查建议
 - 10 个核心工作流技能：机会雷达、产品简报、规格驱动改动、**功能雷达**、真实用户走查、发布审计、检查点复盘、**测试标准**、**应用场景扩展**、**安全审查**；另有 **`adopt-project`**（已有项目接入与升级改造）
-- 评测协议与 23 个基准用例（case-01～23）
+- 评测协议与 24 个基准用例（case-01～24）
 - 功能性验收层：`templates/audit/FUNCTIONAL-CHECKLIST.md`（P 新增功能前置：同类项目调研/集合讨论/功能性与操作体验建议；A–F 完整性/正确性/数据/跨端/证据分级/回归闭环）+ `templates/change/SPEC.md` 前置调研与验收章节
 - 走查取证与反证规则：判定“不通过/缺失/无入口”前必须真实入口全文取证、区分正常路径与兜底分支、排查替代实现、至少两种独立证据交叉确认；静态结论标“代码级（未实测）”；未完成取证线索只进 `WALKTHROUGH-REPORT.md` 的“待确认”区（不进入问题清单）
-- UI 质量层：`templates/ui/UI-SPEC.md`（视觉 Token、§2.1 信息层级与去重规则/影响面记录、§2.2 用户可见术语表、自适应与操作便利性规范；第 3 节矩阵受 `doc_check.py`/`verify.py` 静态门禁校验）+ `templates/ui/ADAPTIVE-TEST-PLAN.md`（多视口自适应测试模板）+ `templates/audit/UI-QUALITY-CHECKLIST.md`（视觉规范/A2 信息层级与去重及防穿透回归/A3 术语与行为一致性/界面优化/自适应/防界面穿透/操作便利性检查项）
+- UI 质量层：`templates/ui/UI-SPEC.md`（视觉 Token、§2.1 信息层级与去重规则/影响面记录、§2.2 用户可见术语表、§7 变更记录影响页面/入口/共享组件与验证证据、自适应与操作便利性规范；第 3 节矩阵受 `doc_check.py`/`verify.py` 静态门禁校验）+ `templates/ui/ADAPTIVE-TEST-PLAN.md`（多视口自适应测试模板）+ `templates/audit/UI-QUALITY-CHECKLIST.md`（视觉规范/A2 信息层级与去重及防穿透回归/A3 术语与行为一致性/界面优化/自适应/防界面穿透/操作便利性检查项；走查前核对 SPEC §5.1 影响面与 UI-SPEC §7）
 - 项目/改动/雷达模板，以及功能雷达模板 `FEATURE-WATCHLIST.json`、`FEATURE-CANDIDATE.md`
 - Python 门禁脚本：新项目初始化（按 profile 预填门禁 + 生成 UI-SPEC/观察清单）、统一验证（gate/JSON 报告/空命令拦截/测试类命令检查/豁免/preflight/覆盖率核对）、防跳过 preflight、changed-lines 覆盖率核对、产物防泄漏审计、文档一致性检查、通用功能雷达（GitHub Releases/RSS/Atom + 快照 diff）、循环保护、标准自检（含测试标准/模板/脚本/用例与既有检查防丢失）与 `tests/test_scripts.py` 脚本单元测试
 - 首份机会雷达真实样张

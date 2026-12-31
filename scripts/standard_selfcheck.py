@@ -107,6 +107,7 @@ REQUIRED_EVALS = [
     "evals/cases/case-21-info-hierarchy-dedup.md",
     "evals/cases/case-22-info-dedup-penetration-regression.md",
     "evals/cases/case-23-term-behavior-consistency.md",
+    "evals/cases/case-24-change-impact-analysis.md",
 ]
 REQUIRED_EXPERIENCE = [
     "experience/inbox/README.md",
@@ -457,11 +458,11 @@ def main() -> int:
     evals_readme = ROOT / "evals/README.md"
     if evals_readme.is_file():
         text = read(evals_readme)
-        missing = [m for m in ["case-13", "case-14", "case-15", "case-16", "case-17", "case-18", "case-19", "case-20", "case-21", "case-22", "case-23", "23 个"] if m not in text]
+        missing = [m for m in ["case-13", "case-14", "case-15", "case-16", "case-17", "case-18", "case-19", "case-20", "case-21", "case-22", "case-23", "case-24", "24 个"] if m not in text]
         if missing:
-            errors.append(f"evals/README.md 未同步 23 个用例/case-22+case-23：{missing}")
+            errors.append(f"evals/README.md 未同步 24 个用例/case-23+case-24：{missing}")
         else:
-            oks.append("evals/README.md 已同步 23 个用例")
+            oks.append("evals/README.md 已同步 24 个用例")
 
     # 应用场景扩展（0.1.11）：技能/模板/自动路由/流程接入/用例同步
     scenario_skill = ROOT / "skills/scenario-expansion/SKILL.md"
@@ -886,7 +887,7 @@ def main() -> int:
         "AGENTS.md": ["界面设计/优化先过自适应硬约束", "0.1.23+", "ADAPTIVE-TEST-PLAN.md", "doc_check.py"],
         "templates/project/AGENTS.md": ["界面设计/优化先过自适应硬约束", "ADAPTIVE-TEST-PLAN.md", "doc_check.py"],
         "QUICKSTART.md": ["界面自适应硬约束（0.1.23+）", "UI-SPEC.md` 第 3 节", "ADAPTIVE-TEST-PLAN.md"],
-        "README.md": ["3.16 界面自适应硬约束", "case-20", "ADAPTIVE-TEST-PLAN.md", "64 项"],
+        "README.md": ["3.16 界面自适应硬约束", "case-20", "ADAPTIVE-TEST-PLAN.md", "66 项"],
         "evals/cases/case-20-ui-adaptive-gate.md": [
             "UI-SPEC.md", "布局与自适应矩阵", "360dp", "覆盖端", "失败条件",
         ],
@@ -922,7 +923,7 @@ def main() -> int:
             "信息层级与去重（0.1.24+）", "UI-SPEC.md` §2.1", "A2 节",
         ],
         "README.md": [
-            "3.17 信息层级与去重", "case-21", "64 项", "信息层级与去重",
+            "3.17 信息层级与去重", "case-21", "66 项", "信息层级与去重",
         ],
         "evals/cases/case-21-info-hierarchy-dedup.md": [
             "信息层级与去重", "UI-SPEC.md` §2.1", "A2 节", "P1", "P2", "不新增自动阻断门禁", "失败条件",
@@ -959,7 +960,7 @@ def main() -> int:
             "0.1.25+ 补防穿透回归", "防界面穿透", "不能默认", "未涉及写依据",
         ],
         "README.md": [
-            "3.18 信息去重联动防界面穿透回归", "case-22", "64 项", "防界面穿透回归",
+            "3.18 信息去重联动防界面穿透回归", "case-22", "66 项", "防界面穿透回归",
         ],
         "evals/cases/case-22-info-dedup-penetration-regression.md": [
             "防界面穿透回归", "D 节", "吸底栏", "未涉及", "不能默认", "不新增自动阻断门禁", "失败条件",
@@ -997,7 +998,7 @@ def main() -> int:
             "术语与行为一致性（0.1.26+）", "UI-SPEC.md` §2.2", "真实行为",
         ],
         "README.md": [
-            "3.19 术语与行为一致性", "case-23", "64 项", "用户可见术语表",
+            "3.19 术语与行为一致性", "case-23", "66 项", "用户可见术语表",
         ],
         "evals/cases/case-23-term-behavior-consistency.md": [
             "术语与行为一致性", "UI-SPEC.md` §2.2", "A3 节", "P1", "P2", "不新增自动阻断门禁", "失败条件",
@@ -1012,6 +1013,59 @@ def main() -> int:
                 errors.append(f"{rel} 缺少术语与行为一致性说明：{missing}")
             else:
                 oks.append(f"术语与行为一致性已接入：{rel}")
+
+    # 变更影响面判断：SPEC §5.1、A5、UI-SPEC §7、走查与 preflight（0.1.27，不新增独立自动阻断门禁）
+    impact_analysis_markers = {
+        "templates/change/SPEC.md": [
+            "### 5.1 影响面判断（0.1.27+）", "已有功能 / 主路径",
+            "页面 / 入口 / 导航 / 共享组件", "数据 / 接口 / 同步 / 权限 / 发布链路",
+            "其他端 / 兼容 / 回滚", "旧功能 / 旧场景回归清单", "不涉及",
+        ],
+        "templates/audit/FUNCTIONAL-CHECKLIST.md": [
+            "A5 **基线与影响面（0.1.27+）**", "SPEC.md` §5.1", "旧功能回归清单", "不涉及写依据",
+        ],
+        "templates/ui/UI-SPEC.md": [
+            "## 7. 变更记录", "0.1.27+", "SPEC.md` §5.1",
+            "影响页面 / 入口 / 共享组件", "不涉及写依据",
+        ],
+        "templates/audit/UI-QUALITY-CHECKLIST.md": [
+            "0.1.27+", "SPEC.md` §5.1", "UI-SPEC.md` §7", "不涉及写依据",
+        ],
+        "skills/spec-change/SKILL.md": [
+            "影响面判断（0.1.27+", "已有功能/主路径", "页面/入口/导航/共享组件",
+            "旧功能回归清单", "不能留空",
+        ],
+        "skills/walkthrough-audit/SKILL.md": [
+            "影响面判断（0.1.27+）", "SPEC.md` §5.1", "UI-SPEC.md` §7",
+            "已有功能/主路径", "不涉及写依据",
+        ],
+        "AGENTS.md": [
+            "改动前先判断影响面（0.1.27+）", "SPEC.md` §5.1", "旧场景回归清单",
+            "不能留空", "旧 SPEC",
+        ],
+        "templates/project/AGENTS.md": [
+            "改动前先判断影响面（0.1.27+）", "§5.1", "旧功能回归清单", "不涉及写依据",
+        ],
+        "QUICKSTART.md": [
+            "变更影响面判断（0.1.27+）", "SPEC.md` §5.1", "旧功能回归清单", "不能留空",
+        ],
+        "README.md": [
+            "3.20 变更影响面判断", "case-24", "66 项", "影响面判断",
+        ],
+        "evals/cases/case-24-change-impact-analysis.md": [
+            "变更影响面判断", "SPEC.md` §5.1", "UI-SPEC.md` §7",
+            "FUNCTIONAL-CHECKLIST.md` A5", "不涉及", "不新增独立自动阻断门禁", "失败条件",
+        ],
+    }
+    for rel, markers in impact_analysis_markers.items():
+        p = ROOT / rel
+        if p.is_file():
+            text = read(p)
+            missing = [m for m in markers if m not in text]
+            if missing:
+                errors.append(f"{rel} 缺少变更影响面判断说明：{missing}")
+            else:
+                oks.append(f"变更影响面判断已接入：{rel}")
 
     if tests_file.is_file():
         text = read(tests_file)
@@ -1038,6 +1092,8 @@ def main() -> int:
             "test_info_hierarchy_dedup_checklist_skill_uispec_and_case21_markers",
             "test_info_dedup_penetration_regression_markers",
             "test_term_behavior_consistency_markers",
+            "test_preflight_requires_impact_analysis_not_empty_and_allows_legacy_missing",
+            "test_change_impact_analysis_markers",
         ]
         missing = [m for m in devstd_tests if m not in text]
         if missing:

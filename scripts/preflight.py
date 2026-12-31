@@ -5,7 +5,9 @@
 - feature（默认）：项目必须存在状态为 approved / in-progress / done 的 SPEC，且 2.1 同类项目调研、
   2.2 集体讨论、2.3 功能性与操作体验优化建议均有真实内容、未执行项如实说明，不是未改模板；
   §2.1 需有可核查来源或如实未执行原因，§2.3 每条建议有是否纳入本轮结论，至少 1 条纳入或写明全部不采纳原因，
-  §3/§4/§5 有实质内容以确认建议已回流目标/验收/方案。
+  §3/§4/§5 有实质内容以确认建议已回流目标/验收/方案；
+  §5.1 影响面判断（0.1.27+）：若 SPEC 包含该节，表格各单元格与旧功能/旧场景回归清单不得留空；
+  旧版 SPEC 未包含该节只输出 warning 不阻断。
 - scenario：项目必须存在填写完成的 SCENARIO-EXPANSION.md（11 节、档位/结论/确认门/执行记录非模板默认）。
 
 用法：
@@ -70,10 +72,12 @@ SCENARIO_PLACEHOLDERS = [
     "否（仅文档/文案） / 是（需用户确认 SPEC 与范围后实施）",
 ]
 PLACEHOLDER_CELLS = {
-    "", "—", "-", "是 / 否", "是/否",
+    "", "—", "-", "是 / 否", "是/否", "受影响 / 不涉及",
     "（GitHub 开源 / 抖音 / 其他平台）",
     "（为什么做：用户问题、现有 workaround、证据链接或原话）",
 }
+SPEC_IMPACT_HEADING = "### 5.1 影响面判断"
+IMPACT_PLACEHOLDERS = {"待填", "待补", "TODO", "TBD", "待定", "..."}
 
 
 def read_text(path: Path) -> str:
@@ -133,6 +137,40 @@ def table_rows(section: str) -> list[list[str]]:
 def is_filled(cell: str) -> bool:
     value = (cell or "").strip().strip("*` ")
     return value not in PLACEHOLDER_CELLS
+
+
+def is_impact_filled(value: str) -> bool:
+    cleaned = (value or "").strip().strip("*` ")
+    return bool(cleaned) and is_filled(cleaned) and cleaned not in IMPACT_PLACEHOLDERS
+
+
+def inspect_impact_section(section: str) -> tuple[bool, str]:
+    """校验 SPEC §5.1 影响面判断：表格逐格填写 + 至少 1 项旧功能回归清单。"""
+    rows = table_rows(section)
+    if not rows:
+        return False, "没有影响面判断表（至少填写 1 行，含维度/是否受影响/受影响对象或依据/回归验证）"
+    for idx, row in enumerate(rows, start=1):
+        if len(row) < 4:
+            return False, f"影响面判断表第 {idx} 行少于 4 列（需：维度 / 是否受影响 / 受影响对象或“不涉及”依据 / 回归验证）"
+        if any(not is_impact_filled(cell) for cell in row[:4]):
+            return False, f"影响面判断表第 {idx} 行有留空或占位单元格（不涉及也要写依据，不能留空）"
+
+    pos = section.find("回归清单")
+    if pos < 0:
+        return False, "缺少“旧功能 / 旧场景回归清单”"
+    tail = section[pos + len("回归清单"):]
+    regression_items: list[str] = []
+    for raw in tail.splitlines():
+        line = raw.strip()
+        if not line.startswith(("-", "*")):
+            continue
+        item = re.sub(r"^[-*]\s*", "", line).strip()
+        item = re.sub(r"^\[[ xX]?\]\s*", "", item).strip()
+        if is_impact_filled(item):
+            regression_items.append(item)
+    if not regression_items:
+        return False, "旧功能 / 旧场景回归清单为空（至少 1 项；不涉及写“不涉及 + 依据”）"
+    return True, ""
 
 
 def filled_cells(row: list[str]) -> int:
@@ -359,6 +397,19 @@ def check_spec(path: Path) -> tuple[list[str], list[str], list[str]]:
     ):
         if not substantive_section(extract_section(text, heading)):
             errors.append(f"SPEC {label} 未填写实质内容，P 节建议未回流到目标/验收/方案取舍")
+
+    has_impact = bool(re.search(rf"^{re.escape(SPEC_IMPACT_HEADING)}", text, re.MULTILINE))
+    if not has_impact:
+        warnings.append(
+            "SPEC 未包含 §5.1 影响面判断（0.1.27+ 模板新增）；旧 SPEC 仅提示不阻断，"
+            "新改动请补填受影响已有功能/页面/共享组件、不涉及依据与旧功能回归清单"
+        )
+    else:
+        impact_ok, impact_reason = inspect_impact_section(extract_section(text, SPEC_IMPACT_HEADING))
+        if not impact_ok:
+            errors.append(f"SPEC §5.1 影响面判断不能留空：{impact_reason}")
+        else:
+            info.append("SPEC §5.1 影响面判断已填写")
     return errors, warnings, info
 
 

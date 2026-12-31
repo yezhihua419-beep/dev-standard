@@ -148,6 +148,18 @@ FILLED_SPEC = """# SPEC — fixture-change
 
 复用现有 store。
 
+### 5.1 影响面判断（0.1.27+）
+
+| 维度 | 是否受影响 | 受影响对象 / “不涉及”依据 | 旧功能回归项 / 验证方式 |
+|---|---|---|---|
+| 已有功能 / 主路径 | 是 | 列表页批量删除入口与现有单条删除共存 | 回归多选、取消、删除后刷新 |
+| 页面 / 入口 / 导航 / 共享组件 | 否 | 只改列表页操作条，不改导航与共享组件 | 不涉及（已核对入口与共享组件） |
+| 数据 / 接口 / 同步 / 权限 / 发布链路 | 否 | 复用现有 store 与权限，不改接口与发布链路 | 不涉及（复用现有 store） |
+| 其他端 / 兼容 / 回滚 | 否 | 仅当前目标端，无旧数据迁移，提交可回滚 | 回滚提交 |
+
+- 旧功能 / 旧场景回归清单（至少列受影响主路径；不涉及写“不涉及 + 依据”）：
+  - [ ] 列表多选、取消与删除后刷新
+
 ## 6. 风险与回滚
 
 可回滚提交。
@@ -765,6 +777,46 @@ class PreflightTests(unittest.TestCase):
         self.assertFalse(result["ok"])
         self.assertTrue(any("未填写实质内容" in e or "未回流" in e for e in result["errors"]), result["errors"])
 
+    def test_preflight_requires_impact_analysis_not_empty_and_allows_legacy_missing(self):
+        spec = write_fixture_spec(self.project)
+        original = spec.read_text(encoding="utf-8")
+        start = original.index("### 5.1 影响面判断")
+        end = original.index("## 6. 风险与回滚", start)
+
+        # 旧 SPEC 未包含 §5.1：仅 warning，不阻断
+        legacy_missing = original[:start] + original[end:]
+        spec.write_text(legacy_missing, encoding="utf-8")
+        result = preflight.check_project(self.project, mode="feature")
+        self.assertTrue(result["ok"], result["errors"])
+        self.assertTrue(any("影响面判断" in w for w in result["warnings"]), result["warnings"])
+
+        # 存在 §5.1 但表格单元格留空：报错
+        blank_template = """### 5.1 影响面判断（0.1.27+）
+
+| 维度 | 是否受影响 | 受影响对象 / “不涉及”依据 | 旧功能回归项 / 验证方式 |
+|---|---|---|---|
+| 已有功能 / 主路径 |  |  |  |
+| 页面 / 入口 / 导航 / 共享组件 |  |  |  |
+
+- 旧功能 / 旧场景回归清单：
+  - [ ]
+
+"""
+        spec.write_text(original[:start] + blank_template + original[end:], encoding="utf-8")
+        result = preflight.check_project(self.project, mode="feature")
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("§5.1 影响面判断不能留空" in e for e in result["errors"]), result["errors"])
+
+        # 表格已填但旧功能回归清单为空：报错
+        impact_section = original[start:end]
+        no_regression = impact_section.split("- 旧功能 / 旧场景回归清单")[0] + (
+            "- 旧功能 / 旧场景回归清单（至少列受影响主路径）：\n  - [ ] \n\n"
+        )
+        spec.write_text(original[:start] + no_regression + original[end:], encoding="utf-8")
+        result = preflight.check_project(self.project, mode="feature")
+        self.assertFalse(result["ok"])
+        self.assertTrue(any("回归清单为空" in e for e in result["errors"]), result["errors"])
+
 
 class CoverageCheckTests(unittest.TestCase):
     def setUp(self):
@@ -1314,7 +1366,7 @@ class OtherScriptsBehaviorTests(unittest.TestCase):
             "AGENTS.md": ["界面设计/优化先过自适应硬约束", "0.1.23+", "ADAPTIVE-TEST-PLAN.md", "doc_check.py"],
             "templates/project/AGENTS.md": ["界面设计/优化先过自适应硬约束", "ADAPTIVE-TEST-PLAN.md", "doc_check.py"],
             "QUICKSTART.md": ["界面自适应硬约束（0.1.23+）", "UI-SPEC.md` 第 3 节", "ADAPTIVE-TEST-PLAN.md"],
-            "README.md": ["3.16 界面自适应硬约束", "case-20", "ADAPTIVE-TEST-PLAN.md", "64 项"],
+            "README.md": ["3.16 界面自适应硬约束", "case-20", "ADAPTIVE-TEST-PLAN.md", "66 项"],
             "evals/cases/case-20-ui-adaptive-gate.md": ["UI-SPEC.md", "布局与自适应矩阵", "360dp", "覆盖端", "失败条件"],
         }.items():
             text = (ROOT / rel).read_text(encoding="utf-8")
@@ -1362,7 +1414,7 @@ class OtherScriptsBehaviorTests(unittest.TestCase):
                 "信息层级与去重（0.1.24+）", "UI-SPEC.md` §2.1", "A2 节",
             ],
             "README.md": [
-                "3.17 信息层级与去重", "case-21", "64 项", "信息层级与去重", "23 个基准用例",
+                "3.17 信息层级与去重", "case-21", "66 项", "信息层级与去重", "24 个基准用例",
             ],
             "evals/cases/case-21-info-hierarchy-dedup.md": [
                 "信息层级与去重", "UI-SPEC.md` §2.1", "A2 节", "P1", "P2",
@@ -1394,7 +1446,7 @@ class OtherScriptsBehaviorTests(unittest.TestCase):
                 "0.1.25+ 补防穿透回归", "防界面穿透", "不能默认", "未涉及写依据",
             ],
             "README.md": [
-                "3.18 信息去重联动防界面穿透回归", "case-22", "64 项", "防界面穿透回归",
+                "3.18 信息去重联动防界面穿透回归", "case-22", "66 项", "防界面穿透回归",
             ],
             "evals/cases/case-22-info-dedup-penetration-regression.md": [
                 "防界面穿透回归", "D 节", "吸底栏", "未涉及", "不能默认",
@@ -1428,11 +1480,58 @@ class OtherScriptsBehaviorTests(unittest.TestCase):
                 "术语与行为一致性（0.1.26+）", "UI-SPEC.md` §2.2", "真实行为",
             ],
             "README.md": [
-                "3.19 术语与行为一致性", "case-23", "64 项", "用户可见术语表",
+                "3.19 术语与行为一致性", "case-23", "66 项", "用户可见术语表",
             ],
             "evals/cases/case-23-term-behavior-consistency.md": [
                 "术语与行为一致性", "UI-SPEC.md` §2.2", "A3 节", "P1", "P2",
                 "不新增自动阻断门禁", "失败条件",
+            ],
+        }.items():
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            for marker in markers:
+                self.assertIn(marker, text, f"{rel} missing {marker}")
+
+    def test_change_impact_analysis_markers(self):
+        for rel, markers in {
+            "templates/change/SPEC.md": [
+                "### 5.1 影响面判断（0.1.27+）", "已有功能 / 主路径",
+                "页面 / 入口 / 导航 / 共享组件", "数据 / 接口 / 同步 / 权限 / 发布链路",
+                "其他端 / 兼容 / 回滚", "旧功能 / 旧场景回归清单", "不涉及",
+            ],
+            "templates/audit/FUNCTIONAL-CHECKLIST.md": [
+                "A5 **基线与影响面（0.1.27+）**", "SPEC.md` §5.1", "旧功能回归清单", "不涉及写依据",
+            ],
+            "templates/ui/UI-SPEC.md": [
+                "## 7. 变更记录", "0.1.27+", "SPEC.md` §5.1",
+                "影响页面 / 入口 / 共享组件", "不涉及写依据",
+            ],
+            "templates/audit/UI-QUALITY-CHECKLIST.md": [
+                "0.1.27+", "SPEC.md` §5.1", "UI-SPEC.md` §7", "不涉及写依据",
+            ],
+            "skills/spec-change/SKILL.md": [
+                "影响面判断（0.1.27+", "已有功能/主路径", "页面/入口/导航/共享组件",
+                "旧功能回归清单", "不能留空",
+            ],
+            "skills/walkthrough-audit/SKILL.md": [
+                "影响面判断（0.1.27+）", "SPEC.md` §5.1", "UI-SPEC.md` §7",
+                "已有功能/主路径", "不涉及写依据",
+            ],
+            "AGENTS.md": [
+                "改动前先判断影响面（0.1.27+）", "SPEC.md` §5.1", "旧场景回归清单",
+                "不能留空", "旧 SPEC",
+            ],
+            "templates/project/AGENTS.md": [
+                "改动前先判断影响面（0.1.27+）", "§5.1", "旧功能回归清单", "不涉及写依据",
+            ],
+            "QUICKSTART.md": [
+                "变更影响面判断（0.1.27+）", "SPEC.md` §5.1", "旧功能回归清单", "不能留空",
+            ],
+            "README.md": [
+                "3.20 变更影响面判断", "case-24", "66 项", "影响面判断",
+            ],
+            "evals/cases/case-24-change-impact-analysis.md": [
+                "变更影响面判断", "SPEC.md` §5.1", "UI-SPEC.md` §7",
+                "FUNCTIONAL-CHECKLIST.md` A5", "不涉及", "不新增独立自动阻断门禁", "失败条件",
             ],
         }.items():
             text = (ROOT / rel).read_text(encoding="utf-8")
