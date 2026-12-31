@@ -7,6 +7,10 @@
 """
 from __future__ import annotations
 
+from _console import enable_utf8_stdio  # noqa: E402
+
+enable_utf8_stdio()
+
 import json
 import re
 import sys
