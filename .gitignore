@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local agent/tool state
+.agent-loop.json
+*.tmp
+*.log
+/STATE.md
+
+# Local runtime / private data (not part of the public repo)
+evals/runs/
+experience/drafts/
+experience/inbox/2026-*.md
+radar/reports/
+radar/private/
+radar/inbox/private/
+coverage/
+dist/
+build/

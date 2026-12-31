@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "timeout_sec": 300,
+      "type": "lint",
+      "required_for": "change"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "timeout_sec": 300,
+      "type": "typecheck",
+      "required_for": "change"
+    },
+    {
+      "name": "unit-test",
+      "command": "npm test",
+      "timeout_sec": 600,
+      "type": "unit",
+      "required_for": "change"
+    },
+    {
+      "name": "build",
+      "command": "npm run build",
+      "timeout_sec": 900,
+      "type": "build",
+      "required_for": "change"
+    }
+  ],
+  "release_commands": [
+    {
+      "name": "e2e",
+      "command": "npm run e2e",
+      "timeout_sec": 900,
+      "type": "e2e",
+      "required_for": "release"
+    },
+    {
+      "name": "package",
+      "command": "npm run dist",
+      "timeout_sec": 1800,
+      "type": "package",
+      "required_for": "release"
+    }
+  ]
+}

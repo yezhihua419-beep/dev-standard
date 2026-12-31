@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "timeout_sec": 300,
+      "type": "lint",
+      "required_for": "change"
+    },
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "timeout_sec": 300,
+      "type": "typecheck",
+      "required_for": "change"
+    },
+    {
+      "name": "unit-test",
+      "command": "npm test",
+      "timeout_sec": 600,
+      "type": "unit",
+      "required_for": "change"
+    },
+    {
+      "name": "smoke-test",
+      "command": "npm run smoke",
+      "timeout_sec": 600,
+      "type": "smoke",
+      "required_for": "change"
+    },
+    {
+      "name": "build-weixin",
+      "command": "npm run build:mp-weixin",
+      "timeout_sec": 600,
+      "type": "build",
+      "required_for": "change"
+    }
+  ],
+  "release_commands": [
+    {
+      "name": "preview-weixin",
+      "command": "npm run preview:mp-weixin",
+      "timeout_sec": 600,
+      "type": "package",
+      "required_for": "release"
+    }
+  ]
+}

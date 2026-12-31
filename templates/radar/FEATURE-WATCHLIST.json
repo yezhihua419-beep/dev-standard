@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "project": "{{PROJECT_NAME}}",
+  "profile": "{{PROFILE}}",
+  "updated_at": "{{CREATED_DATE}}",
+  "modules": [
+    {
+      "id": "home",
+      "name": "首页 / 浏览",
+      "keywords": []
+    },
+    {
+      "id": "search",
+      "name": "搜索 / 发现",
+      "keywords": []
+    },
+    {
+      "id": "detail",
+      "name": "详情 / 使用",
+      "keywords": []
+    },
+    {
+      "id": "settings",
+      "name": "设置 / 数据 / 同步",
+      "keywords": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "example-github",
+      "type": "github_repo",
+      "repo": "owner/repo",
+      "enabled": false,
+      "include_prerelease": false,
+      "notes": "示例：GitHub Releases/Tags 新版本说明；改成实际竞品 repo 并启用"
+    },
+    {
+      "id": "example-rss",
+      "type": "rss",
+      "url": "",
+      "enabled": false,
+      "notes": "示例：官网更新日志/产品博客/应用商店更新说明的 RSS 或 Atom 地址"
+    },
+    {
+      "id": "example-manual",
+      "type": "manual",
+      "platform": "抖音/小红书/知乎",
+      "enabled": false,
+      "notes": "半自动：用 video_search 或人工投喂后按 FEATURE-CANDIDATE 整理；不做未授权批量爬虫"
+    }
+  ],
+  "notes": "每个项目填写自己的竞品与模块；候选卡只作为调研输入，不自动立项、不改代码、不发版。"
+}

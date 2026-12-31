@@ -1,0 +1,100 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-28",
+  "policy": "只使用公开接口、授权数据或人工投喂；禁止未授权批量爬取、绕过登录/风控、编造证据。凭证只从环境变量读取，不写入本文件。",
+  "sources": [
+    {
+      "id": "github_issues",
+      "name": "GitHub Issues / Discussions / Releases",
+      "mode": "auto",
+      "access": "REST/GraphQL 搜索接口；可选环境变量 GITHUB_TOKEN 提高速率限制",
+      "endpoints": [
+        "https://api.github.com/search/issues?q={query}",
+        "https://api.github.com/search/repositories?q={query}"
+      ],
+      "signals": ["吐槽", "功能请求", "workaround", "迁移/打包/兼容问题", "release 反馈"],
+      "bias": "偏开发者、偏技术人群；feature request 不等于付费需求",
+      "notes": "保存 issue/PR/Release 链接、原文、创建时间与 reaction/评论数；同一 issue 的重复评论只算一条证据。"
+    },
+    {
+      "id": "hackernews",
+      "name": "Hacker News (Algolia API)",
+      "mode": "auto",
+      "access": "公开 HTTP API，无需登录",
+      "endpoints": [
+        "https://hn.algolia.com/api/v1/search?query={query}&tags=story",
+        "https://hn.algolia.com/api/v1/search?query={query}&tags=comment"
+      ],
+      "signals": ["Ask HN / Show HN 吐槽", "替代方案讨论", "工作流痛点", "付费意愿"],
+      "bias": "英文为主、早期采用者偏多",
+      "notes": "用 points、num_comments、created_at 作为上下文；保留 objectID 与 HN 链接。"
+    },
+    {
+      "id": "producthunt",
+      "name": "Product Hunt",
+      "mode": "semi",
+      "access": "官方 GraphQL API 需要 token；无 token 时可人工浏览或用公开 feed",
+      "endpoints": [
+        "https://api.producthunt.com/v2/api/graphql",
+        "https://www.producthunt.com/feed"
+      ],
+      "signals": ["新品方向", "评论中的不满", "替代品缺口"],
+      "bias": "偏海外新品与早期采用者；发布日热度不等于长期需求",
+      "notes": "token 只从环境变量 PRODUCTHUNT_TOKEN 读取；没有 token 时标记为人工采集，不得伪造数据。"
+    },
+    {
+      "id": "reddit",
+      "name": "Reddit",
+      "mode": "semi",
+      "access": "遵守 Reddit 接口条款与速率限制；可用官方 API、RSS 或人工投喂",
+      "endpoints": [
+        "https://www.reddit.com/r/{subreddit}/search.json?q={query}&restrict_sr=1&sort=top&t=year"
+      ],
+      "signals": ["真实抱怨", "求替代", "workaround 讨论", "竞品对比"],
+      "bias": "英语社区为主；不同 subreddit 人群差异大",
+      "notes": "如接口被限流或返回 403，记录“未采集”，不要反复高频重试或绕过限制。"
+    },
+    {
+      "id": "app_store_reviews",
+      "name": "Apple App Store 评论 RSS",
+      "mode": "semi",
+      "access": "公开 RSS/JSON 评论接口（可用性随 Apple 调整）",
+      "endpoints": [
+        "https://itunes.apple.com/{country}/rss/customerreviews/page=1/id={app_id}/sortby=mostrecent/json"
+      ],
+      "signals": ["1-2 星差评", "收费/广告/闪退/同步/复杂等具体抱怨"],
+      "bias": "仅代表该应用受众；需要先选对竞品 app_id",
+      "notes": "保存 app 名称、app_id、国家区、评论标题与正文、评分、日期；过滤纯情绪无信息评论。"
+    },
+    {
+      "id": "douyin_video_search",
+      "name": "抖音（video_search + 人工投喂）",
+      "mode": "semi",
+      "access": "使用 Agent 的 video_search 工具；评论区与截图由用户/人工投喂到 radar/inbox/",
+      "endpoints": [],
+      "signals": ["教程视频里的求工具评论", "“怎么弄/求链接/收费吗”", "小白用户卡点", "话题趋势"],
+      "bias": "噪声大、营销号多、非代表样本；只当线索不当统计总体",
+      "notes": "不做未授权批量爬虫；每条必须保留视频/评论链接或截图来源与采集日期。"
+    },
+    {
+      "id": "xiaohongshu_bilibili_zhihu",
+      "name": "小红书 / B站 / 知乎 / V2EX",
+      "mode": "manual",
+      "access": "人工投喂文本或截图到 radar/inbox/（或经授权的合规数据服务）",
+      "endpoints": [],
+      "signals": ["求推荐", "避坑", "对比帖", "真实使用抱怨"],
+      "bias": "平台调性和算法导致样本偏差；不把热评当市场结论",
+      "notes": "只保存必要摘录与链接，不采集无关个人信息。"
+    },
+    {
+      "id": "manual_inbox",
+      "name": "人工投喂收件箱",
+      "mode": "manual",
+      "access": "radar/inbox/*.md",
+      "endpoints": [],
+      "signals": ["用户访谈", "客服反馈", "朋友/群聊吐槽", "抖音/小红书截图文字"],
+      "bias": "取决于投喂者选择，需标注来源与日期",
+      "notes": "按 radar/inbox/README.md 格式填写。"
+    }
+  ]
+}

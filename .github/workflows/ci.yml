@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        shell: pwsh
+        run: python -m unittest tests.test_scripts -q
+      - name: Standard selfcheck
+        shell: pwsh
+        run: python scripts/standard_selfcheck.py
+      - name: Devstd help
+        shell: pwsh
+        run: python scripts/devstd.py --help
